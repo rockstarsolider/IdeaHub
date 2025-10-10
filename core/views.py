@@ -1,10 +1,10 @@
 from rest_framework.views import APIView
 from rest_framework.response import Response
-from rest_framework import status
+from rest_framework import status, generics, permissions
 from django.contrib.auth import get_user_model
 from rest_framework_simplejwt.tokens import RefreshToken
-from .models import OTP
-from .serializers import PhoneRequestSerializer, OTPVerifySerializer, EmailRequestSerializer
+from .models import OTP, UserProfile
+from .serializers import PhoneRequestSerializer, OTPVerifySerializer, EmailRequestSerializer, UserProfileSerializer
 
 User = get_user_model()
 
@@ -94,3 +94,11 @@ class VerifyEmailOTP(APIView):
         user = otp.user
         refresh = RefreshToken.for_user(user)
         return Response({"refresh": str(refresh), "access": str(refresh.access_token)})
+    
+
+class UserProfileView(generics.RetrieveUpdateAPIView):
+    serializer_class = UserProfileSerializer
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get_object(self):
+        return self.request.user.profile

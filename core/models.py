@@ -3,7 +3,7 @@ from django.db import models
 import random
 from django.utils import timezone
 from datetime import timedelta
-
+from django.conf import settings
 
 class UserManager(BaseUserManager):
     def create_user(self, phone_number, password=None, **extra_fields):
@@ -30,6 +30,8 @@ class UserManager(BaseUserManager):
 class User(AbstractBaseUser, PermissionsMixin):
     phone_number = models.CharField(max_length=15, unique=True)
     email = models.EmailField(unique=True, null=True, blank=True)
+    name = models.CharField(max_length=50, blank=True)
+
     is_active = models.BooleanField(default=True)
     is_staff = models.BooleanField(default=False)
 
@@ -40,6 +42,28 @@ class User(AbstractBaseUser, PermissionsMixin):
 
     def __str__(self):
         return self.phone_number
+    
+
+class UserProfile(models.Model):
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="profile"
+    )
+    image = models.ImageField(upload_to="user_images/", null=True, blank=True)
+    bio = models.TextField(max_length=500, blank=True)
+    city = models.CharField(max_length=100, blank=True)
+    age = models.PositiveIntegerField(null=True, blank=True)
+    is_founder = models.BooleanField(default=False)
+    is_investor = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["user__phone_number"]
+
+    def __str__(self):
+        return f"Profile of {self.user.phone_number}"
     
 
 class OTP(models.Model):
